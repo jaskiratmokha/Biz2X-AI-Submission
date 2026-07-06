@@ -38,8 +38,8 @@ router.post('/', async (req, res) => {
     const totals = calculateTotals(loan, interestRate, months);
     const recommendation = recommendationSummary(chosen, totals, loan, inc, months);
 
-    // Prepare AI prompt payload and collect optional media/metadata
-    const { pdfBase64, imageBase64, imageMediaType, metadata } = req.body || {};
+    // Prepare AI prompt payload and collect optional media
+    const { pdfBase64, imageBase64, imageMediaType } = req.body || {};
     const aiPayload = {
       income: inc,
       loanAmount: loan,
@@ -62,13 +62,9 @@ router.post('/', async (req, res) => {
       if (imageMediaType) options.imageMediaType = imageMediaType;
       attachmentNote = `An image attachment is included for context${imageMediaType ? ` (type: ${imageMediaType})` : ''}.`;
     }
-    if (metadata) {
-      options.metadata = metadata;
-      attachmentNote += ` Metadata is also provided: ${JSON.stringify(metadata)}.`;
-    }
 
     // Ask the LLM to return structured JSON for clean UI rendering
-    const jsonPrompt = `You are a responsible AI loan advisor.\n\nCustomer Profile:\nIncome: ${aiPayload.income}\nLoan Amount: ${aiPayload.loanAmount}\nEmployment: ${aiPayload.employmentType}\nRisk Profile: ${aiPayload.riskProfile}\nRecommended Product: ${aiPayload.product}\nInterest Rate: ${aiPayload.interestRate}%\nEMI: ${aiPayload.emi}\nTotal Repayment: ${aiPayload.totalRepayment}\n${attachmentNote ? `\n${attachmentNote}\n` : '\n'}Respond ONLY with a compact JSON object (no markdown, no surrounding text). Use this exact JSON schema and nothing else:\n{\n  "summary": "one short paragraph",\n  "pros": ["short strings"],\n  "cons": ["short strings"],\n  "tenure_note": "short guidance",\n  "disclaimer": "one short sentence"\n}`;
+    const jsonPrompt = `You are a responsible Biz2X Load Advisor.\n\nCustomer Profile:\nIncome: ${aiPayload.income}\nLoan Amount: ${aiPayload.loanAmount}\nEmployment: ${aiPayload.employmentType}\nRisk Profile: ${aiPayload.riskProfile}\nRecommended Product: ${aiPayload.product}\nInterest Rate: ${aiPayload.interestRate}%\nEMI: ${aiPayload.emi}\nTotal Repayment: ${aiPayload.totalRepayment}\n${attachmentNote ? `\n${attachmentNote}\n` : '\n'}Respond ONLY with a compact JSON object (no markdown, no surrounding text). Use this exact JSON schema and nothing else:\n{\n  "summary": "one short paragraph",\n  "pros": ["short strings"],\n  "cons": ["short strings"],\n  "tenure_note": "short guidance",\n  "disclaimer": "one short sentence"\n}`;
 
     // send prompt via the llm service; pass options so media/metadata can be included
     const aiRaw = await generateExplanation(process.env.LLM_TOKEN, { ...aiPayload, promptOverride: jsonPrompt }, options);

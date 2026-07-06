@@ -3,7 +3,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 app.use(cors());
@@ -12,9 +12,11 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
 const auth = require('./middleware/auth');
 const recommend = require('./routes/recommend');
+const followup = require('./routes/followup');
 const history = require('./routes/history');
 
 app.use('/recommend', auth, recommend);
+app.use('/followup', auth, followup);
 app.use('/history', auth, history);
 
 const PORT = process.env.PORT || 4000;

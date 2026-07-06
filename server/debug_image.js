@@ -7,7 +7,7 @@ const env = fs.readFileSync('.env', 'utf8').split(/\r?\n/).reduce((m, l) => {
 }, {});
 
 const body = {
-  prompt: 'You are a responsible AI loan advisor. Explain this only as JSON.',
+  prompt: 'You are a responsible Biz2X Load Advisor. Explain this only as JSON.',
   imageBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=',
   imageMediaType: 'image/png'
 };

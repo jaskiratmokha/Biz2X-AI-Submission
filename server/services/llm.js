@@ -16,7 +16,7 @@ async function generateExplanation(token, payload = {}, options = {}) {
   const { income, loanAmount, employmentType, product, interestRate, emi, totalRepayment } = payload;
 
   // Use promptOverride if provided (used when caller wants a specific JSON output format)
-  const prompt = payload.promptOverride || `You are a responsible AI loan advisor.\n\nCustomer Profile:\nIncome: ${income}\nLoan Amount: ${loanAmount}\nEmployment: ${employmentType}\nRecommended Product: ${product}\nInterest Rate: ${interestRate}%\nEMI: ${emi}\nTotal Repayment: ${totalRepayment}\n\nExplain:\n- Why this product fits\n- Pros\n- Cons\n- Short vs long tenure\n- Never guarantee approval\n- Keep the explanation concise.`;
+  const prompt = payload.promptOverride || `You are a responsible Biz2X Load Advisor.\n\nCustomer Profile:\nIncome: ${income}\nLoan Amount: ${loanAmount}\nEmployment: ${employmentType}\nRecommended Product: ${product}\nInterest Rate: ${interestRate}%\nEMI: ${emi}\nTotal Repayment: ${totalRepayment}\n\nExplain:\n- Why this product fits\n- Pros\n- Cons\n- Short vs long tenure\n- Never guarantee approval\n- Keep the explanation concise.`;
 
   const body = { prompt };
 

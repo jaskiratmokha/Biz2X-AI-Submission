@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import axios from 'axios'
 
-export default function LoanForm({ onResult, loading, setLoading }) {
+export default function LoanForm({ onResult, loading, setLoading, onUserTokenChange }) {
   const [form, setForm] = useState({
     loanAmount: '',
     income: '',
@@ -15,11 +15,13 @@ export default function LoanForm({ onResult, loading, setLoading }) {
   const [fileBase64, setFileBase64] = useState(null)
   const [fileMediaType, setFileMediaType] = useState(null)
   const [fileName, setFileName] = useState('')
-  const [metadataField, setMetadataField] = useState('')
   const [error, setError] = useState('')
 
   function update(k, v) {
     setForm((s) => ({ ...s, [k]: v }))
+    if (k === 'userToken' && onUserTokenChange) {
+      onUserTokenChange(v)
+    }
   }
 
   async function submit(e) {
@@ -42,9 +44,6 @@ export default function LoanForm({ onResult, loading, setLoading }) {
       if (fileBase64) {
         if (fileMediaType === 'application/pdf') body.pdfBase64 = fileBase64
         else { body.imageBase64 = fileBase64; body.imageMediaType = fileMediaType }
-      }
-      if (metadataField) {
-        try { body.metadata = JSON.parse(metadataField) } catch (e) { body.metadata = metadataField }
       }
 
       const resp = await axios.post('http://localhost:4000/recommend', body, {
@@ -134,11 +133,6 @@ export default function LoanForm({ onResult, loading, setLoading }) {
       <div className="row">
         <label>Attach PDF / Image (optional)</label>
         <input type="file" accept=".pdf,image/*" onChange={handleFile} />
-      </div>
-      <div className="row">
-        <label>Metadata (optional, JSON)</label>
-        <input value={metadataField} onChange={(e) => setMetadataField(e.target.value)} placeholder='{"client":"test"}' />
-        <p className="note">Optional underwriting context in JSON, e.g. clientId, branch, or purpose metadata.</p>
       </div>
       {fileName && <p className="file-tag">Selected attachment: {fileName}</p>}
       {error && <div className="error">{error}</div>}
